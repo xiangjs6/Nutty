@@ -121,34 +121,52 @@ Nutty Control Protocol（NCP）为兼容的 AI 工具和自动化客户端提供
 
 ## 性能测试
 
+每项测试运行 5 轮，表中列出中位数。
+
+### 测试环境
+
+| 项目 | 配置 |
+| --- | --- |
+| 设备与系统 | 联想 Legion Go，AMD Ryzen Z1 Extreme，SteamOS 3.10 |
+| 显示 | KDE Plasma，2560 × 1600，60 Hz，150% 缩放。 |
+| 供电与 CPU | 接通电源，功耗上限 30 W，CPU 频率上下限均设为 3.8 GHz，关闭 SMT |
+| 终端文本区 | 120 列 × 40 行，1440 × 1200 px，每个字格 12 × 30 px |
+| 字体与回滚 | Sarasa Term SC Nerd，回滚缓冲区 10,000 行 |
+
+### 100 MiB 文本写入与字符火焰
+
+- **文本写入**用 `dd` 向终端写入 100 MiB 文本。一组每 76 个字符换行，另一组不含换行符。写入耗时越短越好。
+- **字符火焰**采用 [DOOM-fire-node](https://github.com/const-void/DOOM-fire-node/releases/tag/2022)，每轮运行 60 秒，统计程序每秒向终端输出的帧数（FPS），越高越好。
+
+| 终端 | 测试版本 | 带换行（秒）↓ | 不带换行（秒）↓ | 字符火焰（FPS）↑ |
+| --- | --- | ---: | ---: | ---: |
+| Nutty | 1.10.0  | **0.752** | **0.236** | 310.66 |
+| Alacritty | 0.17.0-1 | 1.432 | 1.268 | 272.84 |
+| foot | 1.28.0-2 | 0.827 | 0.541 | 276.00 |
+| Ghostty | 1.4.0-1 | 1.196 | 0.773 | 317.73 |
+| kitty | 0.50.0 | 0.884 | 0.651 | **318.15** |
+| Konsole | 26.08.2 | 6.024 | 5.426 | 200.32 |
+| WezTerm | 20240203-110809-5046fc22 | 5.303 | 5.959 | 314.92 |
+| WindTerm | 2.7.0 | 0.992 | 0.898 | 84.83 |
+
 ### vtebench
 
-以下结果来自 Nutty 的 [vtebench 测试](https://github.com/alacritty/vtebench)。vtebench 主要衡量终端读取 PTY 数据的性能，下表记录各测试项目的平均耗时，数值越低越好。
+[vtebench](https://github.com/alacritty/vtebench) 0.3.1 测量每批数据写入伪终端（PTY）的耗时。每项每轮限时 10 秒，先取每轮的中位数，再取 5 轮的中位数。单位为毫秒，越低越好。
 
-| 测试环境 | 信息 |
-|---|---|
-| 系统 | macOS 15.7.8 |
-| CPU | Apple M4，10 核 |
-| 内存 | 16 GiB |
-| 终端行列 | 33 行 × 156 列 |
-| 终端区域 | 2496 × 1356 px |
-| 单元格尺寸 | 16 × 41 px |
-| 历史回滚 | 2500 行 |
-
-| 测试项目 | 平均耗时（ms） |
-|---|---:|
-| cursor_motion | 5.24 |
-| dense_cells | 15.37 |
-| light_cells | 4.17 |
-| medium_cells | 5.16 |
-| scrolling | 10.76 |
-| scrolling_bottom_region | 12.18 |
-| scrolling_bottom_small_region | 12.39 |
-| scrolling_fullscreen | 4.20 |
-| scrolling_top_region | 12.88 |
-| scrolling_top_small_region | 12.66 |
-| sync_medium_cells | 5.44 |
-| unicode | 4.33 |
+| 测试项目 | Nutty | Alacritty | foot | Ghostty | kitty | Konsole | WezTerm | WindTerm |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `cursor_motion` | **4** | 8 | 5 | 5 | 10 | 21 | 25 | 141 |
+| `dense_cells` | **3** | 8 | 7 | 8 | 7 | 23 | 25 | 100 |
+| `light_cells` | **2** | 7 | 5 | **2** | 4 | 25 | 73 | 7 |
+| `medium_cells` | **4** | 9 | 7 | 6 | 10 | 86 | 71 | 126 |
+| `sync_medium_cells` | **4** | 10 | 14 | 6 | 19 | 778 | 85 | 132 |
+| `unicode` | **2** | 7 | 12 | **2** | 6 | 42 | 49 | 20 |
+| `scrolling_fullscreen` | **6** | 17 | 10 | 11 | 12 | 62 | 48 | 10 |
+| `scrolling` | **149** | 150 | 161 | 377 | 163 | 820 | 167 | 184 |
+| `scrolling_bottom_region` | **148** | 149 | 157 | 158 | 161 | 184 | 168 | 185 |
+| `scrolling_bottom_small_region` | **148** | **148** | 157 | 159 | 162 | 184 | 168.5 | 184 |
+| `scrolling_top_region` | **148** | **148** | 157 | 158.5 | 162 | 184 | 169 | 186 |
+| `scrolling_top_small_region` | **148** | 149 | 157 | 158 | 161 | 183 | 167 | 184 |
 
 ## 下载与交流
 
